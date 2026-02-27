@@ -43,4 +43,29 @@
  */
 export function generateLocalPass(passenger) {
   // Your code here
+  if(typeof passenger !== 'object'|| passenger === null ) return 'INVALID PASS';
+  // if(!passenger.name || !passenger.from || !passenger.to || !passenger.classType ) return "INVALID PASS";
+  const {name,from} = passenger ;
+   console.log(name);
+   if(!name || !from){
+    return "INVALID PASS"
+   }
+  const classType = ["first","second"];
+  const passengerClassType = passenger.classType.toLowerCase();
+  // console.log(passenger);
+  if(!classType.includes(passengerClassType)) return "INVALID PASS";
+
+  const ID = passengerClassType.slice(0,1) + passenger.from.slice(0,3) + passenger.to.slice(0,3);
+  const passID = ID.toUpperCase();
+  // console.log(passID);
+  function MakingTextTitleCaseFormate(str){
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase(); 
+  }
+  const fromTitleCase = MakingTextTitleCaseFormate(passenger.from); 
+  const toTitleCase = MakingTextTitleCaseFormate(passenger.to); 
+  
+  return `MUMBAI LOCAL PASS\n---\nName: ${passenger.name.toUpperCase()}\nFrom: ${fromTitleCase}\nTo: ${toTitleCase}\nClass: ${passengerClassType.toUpperCase()}\nPass ID: ${passID}`
 }
+
+const result = generateLocalPass({name:"sagar",from:"dadar",to:'andheri',classType:"first"});
+console.log(result);

@@ -40,4 +40,48 @@
  */
 export function parseWhatsAppMessage(message) {
   // Your code here
+  let date, time, sender, text, wordCount, sentiment;
+
+  if(typeof message !== "string" || !message.includes("-") || !message.includes(": ")) return null;
+
+  date = message.split(",")[0].trim();
+  // console.log(date);
+  sender = message.split(" - ")[1].split(": ")[0];
+  // console.log(sender.trim());
+
+  time = message.split(" - ")[0].split(", ")[1];
+  console.log(time);
+
+  text = message.split(": ")[1];
+  // console.log(time);
+
+  wordCount = text.split(" ").length;
+  // console.log(text.includes("haha"));
+
+  if (text.includes("😂") || text.includes(":")) {
+    sentiment = "funny";
+  } else if (text.includes("😂") && text.includes("❤")) {
+    sentiment = "funny";
+  } else if (text.toLowerCase().includes("haha")) {
+    sentiment = "funny";
+  } else if (text.includes("❤")) {
+    sentiment = "love";
+  } else if (text.includes("love") || text.includes("pyaar")) {
+    sentiment = "love";
+  } else {
+    sentiment = "neutral";
+  }
+  
+  return {
+    date: date,
+    time: time,
+    sender: sender.trim(),
+    text: text,
+    wordCount: wordCount,
+    sentiment: sentiment,
+  };
 }
+
+const res = parseWhatsAppMessage("25/01/2025, 14:30 - Rahul kumar: Nice  ");
+
+console.log(res);

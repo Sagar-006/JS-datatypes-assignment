@@ -29,4 +29,29 @@
  */
 export function formatChaiMenu(items) {
   // Your code here
+  if(!(Array.isArray(items)) || items.length < 0)return "";
+
+  const filteringItems = items.filter((i) => {
+    const filter = i.price > 0 && i.name !== "";
+    return filter;
+  })
+  // console.log(filteringItems);
+
+  const res = filteringItems.map((i) => {
+    const res = `${i.name.toUpperCase()} - Rs.${i.price}`;
+    return res;
+  })
+
+  const joint = res.join(" | ");
+  console.log(typeof joint)
+
+  return joint
 }
+
+
+const result = formatChaiMenu([
+  { name: "masala chai", price: 15 },
+  { name: "samosa", price: 12 },
+  { name: "", price: 16 },
+]);
+console.log(result);

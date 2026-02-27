@@ -63,4 +63,72 @@
  */
 export function validateForm(formData) {
   // Your code here
+  let { name, email, phone, age, pincode, state, agreeTerms, isValid } =
+    formData;
+  const errors = {};
+  // console.log(phone);
+  name = name.trim();
+  // console.log(name.length);
+  if (name.length < 2 || name.length > 50) {
+    errors.name = "Name must be 2-50 characters";
+  }
+  // console.log(email.split("@"));
+  if (
+    typeof email !== "string" ||
+    !email.includes("@") ||
+    email.split("@").length - 1 > 1 ||
+    email.indexOf("@") > email.lastIndexOf(".")
+  ) {
+    errors.email = "Invalid email format";
+  }
+
+  // console.log(!(/^[67]/.test(phone)));
+
+
+  if (
+    typeof phone !== "string" ||
+    !(phone.length === 10) ||
+    !/^[6-9]\d{9}$/.test(phone)
+  ) {
+    errors.phone = "Invalid Indian phone number";
+  }
+
+  age = Number(age);
+  // parseInt(age,10)
+  
+  // console.log(Number("12.22"))
+  if (
+    !Number.isInteger(age) ||
+    typeof age !== "number" ||
+    age < 16 ||
+    age > 100
+  ) {
+    errors.age = "Age must be an integer between 16 and 100";
+  }
+
+  if( pincode.length >6 ||pincode.length <6 ||pincode.startsWith(0) || /[a-z]/i.test(pincode)){
+    errors.pincode = "Invalid Indian pincode";
+  }
+
+  if(typeof state !== "string" || state.length === 0){
+    errors.state = "State is required"
+  }
+
+  if (!agreeTerms  ) {
+    errors.agreeTerms = "Must agree to terms";
+  }
+
+  // isValid = false;
+  // if(Object.keys(errors).length === 0){
+  //   isValid = true;
+  // }
+  // console.log(isValid)
+  return {
+    isValid: Object.keys(errors).length === 0 ? true : false,
+    errors: errors,
+  };
 }
+
+const res = validateForm({name: "Rahul Sharma", email: "rahul@gmail.com", phone: "9876543210",
+                          age: "20", pincode: "400001", state: "Maharashtra", agreeTerms: 1})
+console.log(res);

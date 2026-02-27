@@ -40,4 +40,60 @@
  */
 export function calculateGST(amount, category) {
   // Your code here
+  if(typeof amount !== 'number' || typeof category !== 'string' || amount <= 0){
+    return null;
+  }
+  if(typeof category !== 'string' || Number.isNaN(amount) || !Number.isFinite(amount)) return null;
+  const category1 = category.toLowerCase();
+
+  let baseAmount = 0;
+  let gstRate = 0;
+  let gstAmount = 0;
+  let totalAmount = 0;
+
+  
+
+  const categories = [{essential:0},{food:5},{standard:12},{electronics:18},{luxury:28}];
+
+  const allKeys = categories.flatMap(Object.keys);
+  console.log(allKeys);
+
+  if (!allKeys.includes(category1)) return null;
+   if (category === "essential") {
+     console.log(amount);
+     baseAmount = amount;
+     console.log((gstRate = categories[0].essential));
+     gstAmount = (amount * gstRate) / 100;
+     totalAmount = amount + gstAmount;
+   } else if (category1 === "food") {
+     baseAmount = amount;
+     gstRate = categories[1].food;
+     gstAmount = (amount * gstRate) / 100;
+     totalAmount = amount + gstAmount;
+   } else if (category1 === "standard") {
+     baseAmount = amount;
+     gstRate = categories[2].standard;
+     gstAmount = (amount * gstRate) / 100;
+     totalAmount = amount + gstAmount;
+   } else if (category1 === "electronics") {
+     baseAmount = amount;
+     gstRate = categories[3].electronics;
+     gstAmount = (amount * gstRate) / 100;
+     totalAmount = amount + gstAmount;
+   } else if (category1 === "luxury") {
+     baseAmount = amount;
+     gstRate = categories[4].luxury;
+     gstAmount = (amount * gstRate) / 100;
+     totalAmount = amount + gstAmount;
+   }
+  // console.log(gstAmount);
+  return {
+    baseAmount: baseAmount,
+    gstRate: gstRate,
+    gstAmount: parseFloat(gstAmount.toFixed(2)),
+    totalAmount: parseFloat(totalAmount.toFixed(2)),
+  };
 }
+
+const result = calculateGST(1000, "essential");
+console.log(result);

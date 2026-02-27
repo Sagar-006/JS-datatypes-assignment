@@ -48,4 +48,149 @@
  */
 export function analyzeUPITransactions(transactions) {
   // Your code here
+  let allCounts,
+    netBalance,
+    avgTransaction,
+    highestTransaction,
+    categoryBreakdown,
+    frequentContact,
+    allAbove100,
+    hasLargeTransaction;
+
+    if (
+      !Array.isArray(transactions) ||
+      transactions.length === 0 ||
+      transactions === null 
+    )
+      return null;
+
+  const filterTransactions = transactions.filter((current,index) => {
+    return (
+      current.amount > 0 &&
+      typeof current.id === "string" &&
+      (current.type === "credit" || current.type === "debit") //This is Important.
+    );
+  });
+  // console.log(filterTransactions);
+  
+  if (filterTransactions.length === 0) return null;
+
+    allCounts = filterTransactions.reduce(
+      (acc, current) => {
+        if (current.type === "credit") {
+          acc.totalCredit += current.amount;
+        } else if (current.type === "debit") {
+          acc.totalDebit += current.amount;
+        }
+        acc.transactionCount++;
+        return acc;
+      },
+      {
+        totalCredit: 0,
+        totalDebit: 0,
+        transactionCount: 0,
+      },
+    );
+  // console.log(allCounts);
+
+  netBalance = allCounts.totalCredit - allCounts.totalDebit;
+  // console.log(netBalance);
+
+  avgTransaction = Math.round(
+    (allCounts.totalCredit + allCounts.totalDebit) / allCounts.transactionCount,
+  );
+  // console.log(avgTransaction);
+
+  highestTransaction = [...filterTransactions].sort(
+    (a, b) => b.amount - a.amount,
+  );
+  console.log("this is high", highestTransaction[0]);
+
+  categoryBreakdown = filterTransactions.reduce((acc, current) => {
+    if (!Object.hasOwn(acc, `${current.category}`)) {
+      acc[current.category] = 0;
+    }
+    const cat = current.category;
+    // console.log(typeof cat)
+    acc[cat] += current.amount;
+
+    return acc;
+  }, {});
+
+  // console.log(categoryBreakdown);
+
+  allAbove100 = filterTransactions.every((elem) => elem.amount > 100);
+  // console.log(allAbove100);
+
+  frequentContact = filterTransactions.reduce((acc, current) => {
+    if (!Object.hasOwn(acc, `${current.to}`)) {
+      acc[current.to] = 0;
+    }
+    acc[current.to] += 1;
+    return acc;
+  }, {});
+  // console.log(frequentContact);
+
+  let maxValue = 0;
+  let maxKey = null;
+  Object.entries(frequentContact).forEach(([key, value]) => {
+    if (value > maxValue) {
+      maxValue = value;
+      maxKey = key;
+    }
+  });
+
+  frequentContact = maxKey;
+
+  hasLargeTransaction = filterTransactions.some((e) => e.amount >= 5000);
+  // console.log("large transaction",hasLargeTransaction);
+  return {
+    totalCredit: allCounts.totalCredit,
+    totalDebit: allCounts.totalDebit,
+    netBalance: netBalance,
+    transactionCount: allCounts.transactionCount,
+    avgTransaction: avgTransaction,
+    highestTransaction: highestTransaction[0],
+    categoryBreakdown: categoryBreakdown,
+    frequentContact: frequentContact,
+    allAbove100: allAbove100,
+    hasLargeTransaction: hasLargeTransaction,
+  };
 }
+
+const res = analyzeUPITransactions([
+  {
+    id: "T1",
+    type: "credit",
+    amount: 5000,
+    to: "Salary",
+    category: "income",
+    date: "2025-01-01",
+  },
+  {
+    id: "T2",
+    type: "debit",
+    amount: 200,
+    to: "Swiggy",
+    category: "food",
+    date: "2025-01-02",
+  },
+  {
+    id: "T3",
+    type: "debit",
+    amount: -101,
+    to: "Swiggy",
+    category: "food",
+    date: "2025-01-03",
+  },
+  {
+    id: "T4",
+    type: "debit",
+    amount: 5000,
+    to: "Swiggy",
+    category: "travels",
+    date: "2025-01-01",
+  },
+]);
+
+console.log(res)

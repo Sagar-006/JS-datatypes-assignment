@@ -43,6 +43,76 @@
  *   iplAuctionSummary({ name: "RCB", purse: 500 }, [{ name: "Kohli", role: "bat", price: 1700 }])
  *   // => { ..., remaining: -1200, isOverBudget: true }
  */
-export function iplAuctionSummary(team, players) {
+export function iplAuctionSummary(team,players) {
   // Your code here
+  let totalSpent,
+    remaining,
+    playerCount,
+    costliestPlayer,
+    cheapestPlayer,
+    averagePrice,
+    isOverBudget,
+    byRole;
+
+    // let byRole = {};
+
+  if ( typeof team !== "object" || team === null || !Number.isInteger(team.purse) || !Array.isArray(players) || players.length <=0 || team.purse < 0 ) return null;
+
+    totalSpent = players.reduce((acc,player) => {
+     acc.totalSpent += player.price ;
+     acc.playerCount = acc.playerCount + 1;
+     return acc;
+  },{totalSpent:0,playerCount:0}) 
+  // console.log(totalSpent);
+
+  remaining = team.purse - totalSpent.totalSpent;
+
+  costliestPlayer = players.map((p)=> p.price);
+  // console.log(Math.max(...costliestPlayer));
+  averagePrice = Math.round(totalSpent.totalSpent / totalSpent.playerCount);
+  // console.log(typeof avg);
+
+  byRole = players.reduce((byRole,player) => {
+    if (player.role === "wk") {
+      byRole.wk++;
+    } else if (player.role === "ar") {
+      byRole.ar++;
+    } else if (player.role === "bat") {
+      byRole.bat++;
+    } else if (player.role === "bowl") {
+      byRole.bowl++;
+    }
+    return byRole;
+  },{bat:0,bowl:0,ar:0,wk:0});
+  console.log( byRole);
+
+  const newByRole =Object.entries(byRole).filter(([key,value]) => value > 0);
+  const finalByRole = Object.fromEntries(newByRole);
+
+  isOverBudget = totalSpent.totalSpent > team.purse ? true : false ; 
+
+  costliestPlayer = Object.values(players).sort((a, b) => b.price - a.price);
+  console.log(costliestPlayer[0]); 
+  cheapestPlayer = Object.values(players).sort((a,b) => a.price - b.price);
+  console.log(cheapestPlayer[0]);
+
+  return {
+    teamName: team.name,
+    totalSpent: totalSpent.totalSpent,
+    remaining: remaining,
+    playerCount: totalSpent.playerCount,
+    costliestPlayer: costliestPlayer[0],
+    cheapestPlayer: cheapestPlayer[0],
+    averagePrice: averagePrice,
+    byRole: finalByRole,
+    isOverBudget: isOverBudget,
+  };
+
 }
+
+const res = iplAuctionSummary({ name: "CSK", purse: 9000 }, [
+  { name: "Dhoni", role: "wk", price: 1200 },
+  { name: "Jadeja", role: "ar", price: 1600 },
+  { name: "samson", role: "wk", price: 1500 },
+]);
+console.log(res);

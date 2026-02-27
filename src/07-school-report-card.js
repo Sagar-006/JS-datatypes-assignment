@@ -42,4 +42,76 @@
  */
 export function generateReportCard(student) {
   // Your code here
+  if(typeof student !== 'object' || student === null) return null;
+  const {name,marks} = student;
+  if(typeof name !== "string" || name.length <=0 || typeof marks !== 'object') return null;
+  let highestSubject= '';
+  let lowestSubject= '';
+  let passedSubjects= [];
+  let failedSubjects= [];
+  let grade = '';
+  
+  const allSubMarks = Object.values(marks);
+  if(allSubMarks < 0 || allSubMarks > 100 || Object.keys(marks).length <=0) return null;
+  const maxMarks = Math.max(...allSubMarks);
+  const minMarks = Math.min(...allSubMarks);
+  
+  for(const[key,value]of Object.entries(marks)){
+    if(typeof value !== 'number'){
+      return null;
+    }
+    value >= 40 ? passedSubjects.push(key) : failedSubjects.push(key);
+    if(maxMarks === value){
+      highestSubject = key;
+    }
+    if(minMarks === value){
+      lowestSubject = key;
+    }
+  }
+
+  // console.log(typeof minMarks);
+
+  console.log(passedSubjects);
+  console.log(failedSubjects);
+  
+  const totalMarks = allSubMarks.reduce((totalSum,current) => {
+    totalSum += current;
+    return totalSum;
+  },0);
+
+  const percentage = (totalMarks / (allSubMarks.length * 100)) * 100;
+  // console.log(parseFloat(percentage.toFixed(2)));
+
+  if (percentage >= 90) {
+    grade = "A+";
+  } else if (percentage >= 80) {
+    grade = "A";
+  } else if (percentage >= 70) {
+    grade = "B";
+  } else if (percentage >= 60) {
+    grade = "C";
+  } else if (percentage >= 40) {
+    grade = "D";
+  } else if (percentage < 40) {
+    grade = "F";
+  }
+
+  return {
+    name: name,
+    totalMarks: totalMarks,
+    percentage: parseFloat(percentage.toFixed(2)),
+    grade: grade,
+    highestSubject:highestSubject,
+    lowestSubject:lowestSubject,
+    passedSubjects: passedSubjects,
+    failedSubjects: failedSubjects,
+    subjectCount:allSubMarks.length,
+  };
 }
+
+const result = generateReportCard({
+  name: "Rahul",
+  marks: { maths: 85, science: 92, english: 78 },
+});
+console.log(result)
+

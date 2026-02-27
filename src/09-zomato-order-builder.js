@@ -47,4 +47,68 @@
  */
 export function buildZomatoOrder(cart, coupon) {
   // Your code here
+  let   gst, deliveryFee,addons,discount,grandTotal;
+  let subtotal = 0;
+  if(!Array.isArray(cart) || cart.length === 0 ) return null;
+
+  const items = cart.filter(item => item.qty > 0).map(item => {
+    // console.log("this is filter item",item.addons);
+    const addonTotal=(item.addons||[]).reduce((total,current)=>{
+      const price =  Number(current.split(":")[1]) || 0;
+      // console.log("this is price",price);
+      total += price; 
+      return  total;
+    },0);
+
+    // console.log("This is addonTotal", addonTotal);
+    const itemTotal=(item.price + addonTotal) * item.qty;
+    subtotal +=itemTotal;
+    gst = parseFloat(((5/100) * subtotal).toFixed(2));
+    // console.log(gst);
+
+    if(subtotal < 500){
+      deliveryFee = 30;
+    }else if (subtotal>= 500 && subtotal <= 999){
+      deliveryFee = 15
+    }else if (subtotal >= 1000){
+      deliveryFee = 0;
+    };
+    
+    if(!coupon){
+      discount = 0
+    } 
+    else if (typeof coupon  === "string" && coupon.toUpperCase() === "FIRST50") {
+      const halfOff = subtotal * 0.5;
+      discount = Math.min(halfOff , 150);
+    } else if (coupon === "FLAT100") {
+        discount = 100;
+    }else if (coupon === "FREESHIP") {
+      discount = deliveryFee;
+      deliveryFee = 0;
+    }else {
+      discount = 0;
+    }
+    // console.log("this is discount",discount)
+    // console.log("addon total",addonTotal);
+    return{name:item.name, qty:item.qty,basePrice:item.price ,addonTotal:addonTotal,itemTotal:itemTotal}
+  });
+  // console.log(items);
+
+  grandTotal = subtotal + deliveryFee + gst - discount;
+  return {
+    items: items,
+    subtotal: subtotal,
+    deliveryFee: deliveryFee,
+    gst: gst,
+    discount: discount,
+    grandTotal:Math.max(grandTotal,0),
+ }|| null;
+
 }
+
+const res = buildZomatoOrder([
+  { name: "A", price: 100, qty: 1, addons: [] },
+  { name: "B", price: 200, qty: 2, addons: ["X:50"] },
+]);
+
+console.log(res);

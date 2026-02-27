@@ -31,4 +31,56 @@
  */
 export function fixBollywoodTitle(title) {
   // Your code here
+  const exception =["ka","ki","ke","se","aur","ya","the","of","in","a","an"]
+  if(typeof title !== "string") return "";
+
+  const trimming = title.trim();
+  console.log("trims the extra spaces title",trimming);
+  
+  if(trimming.length < 0) return "";
+  
+  const splitting = trimming.split(/[ ,]+/); //splits the str on the bases on space or comma.
+  console.log("makes the array of all words and spilts it on bases space or comma",splitting);
+
+  const mapping = splitting.map((word) => {
+    const result = word.toLowerCase();
+    return result; 
+  }) 
+  console.log("Making every word from array lowercase",mapping);
+  
+  const makingCharUppercase = mapping.map((str) => {
+    const result = str.charAt(0).toUpperCase();
+    return result;
+  });
+  console.log("making every word first char Uppercase",makingCharUppercase);
+
+const afterFirstLetter = mapping.map((word) => {
+  const result = word.slice(1);
+  return result
+})
+console.log("collecting the alphabets after 1 charecter",afterFirstLetter);
+
+const concatUppercaseAndLowercase = makingCharUppercase.map((e,index) => {
+  return e + afterFirstLetter[index];
+})
+console.log(
+  "concat the Uppercase first char and Lowercase charecters ",
+  concatUppercaseAndLowercase,
+);
+
+for(let i = 0;i<exception.length;i++){
+  for(let j = 0; j<concatUppercaseAndLowercase.length;j++){
+    if(exception[i] === concatUppercaseAndLowercase[j].toLowerCase()){
+      if(j>0 ){
+      concatUppercaseAndLowercase[j] = exception[i];
+      }
+    }
+  }
 }
+console.log(concatUppercaseAndLowercase);
+const result = concatUppercaseAndLowercase.join(" ");
+return result;
+}
+
+const result =  fixBollywoodTitle("   main HOON na ");
+console.log(result);

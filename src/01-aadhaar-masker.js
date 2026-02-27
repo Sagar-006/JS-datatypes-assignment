@@ -29,4 +29,32 @@
  */
 export function maskAadhaar(aadhaarNumber) {
   // Your code here
+  if(typeof aadhaarNumber !== 'string') return "INVALID";
+  if (aadhaarNumber.length < 12 || aadhaarNumber.length > 12) return "INVALID";
+
+  const regex = /\D/;
+  if(regex.test(aadhaarNumber)) return "INVALID";
+
+  const arr = Array.from(aadhaarNumber);
+  const newArr = [];
+  for(let i =0;i<arr.length;i++){
+    if(i<= 7 ){
+      newArr.push("X");
+    }if(i>7){
+      newArr.push(arr[i])
+    }
+  }
+  
+  console.log(newArr);
+  const finalArr = newArr.toSpliced(4,0,'-').toSpliced(9, 0, "-");
+
+  const finalArr2 = finalArr.join('');
+  return finalArr2
 }
+
+const res = maskAadhaar("qwertyuioppl");
+
+console.log(res)
+
+
+
